@@ -57,19 +57,25 @@ export function paintRainAndSea(ctx, cx, cy, r, rainDrops, time, buoyLit) {
   ctx.fill();
 
   if (buoyLit) {
-    const glow = ctx.createRadialGradient(bx, by - 13, 1, bx, by - 13, 26);
-    glow.addColorStop(0, '#fff2c2');
-    glow.addColorStop(0.35, 'rgba(242, 173, 67, 0.85)');
+    const glow = ctx.createRadialGradient(bx, by - 13, 1, bx, by - 13, 17);
+    glow.addColorStop(0, 'rgba(255, 230, 168, 0.56)');
+    glow.addColorStop(0.4, 'rgba(242, 173, 67, 0.45)');
     glow.addColorStop(1, 'rgba(242, 173, 67, 0)');
     ctx.fillStyle = glow;
     ctx.beginPath();
-    ctx.arc(bx, by - 13, 26, 0, Math.PI * 2);
+    ctx.arc(bx, by - 13, 17, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = '#fff5cf';
+    ctx.fillStyle = '#ffeab0';
     ctx.beginPath();
-    ctx.arc(bx, by - 13, 4.2, 0, Math.PI * 2);
+    ctx.arc(bx, by - 13, 2.8, 0, Math.PI * 2);
     ctx.fill();
+
+    ctx.strokeStyle = 'rgba(242, 173, 67, 0.75)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(bx, by - 13, 3.8, 0, Math.PI * 2);
+    ctx.stroke();
   }
 
   // Soft vignette inside the glass
@@ -342,7 +348,7 @@ export function drawLampBeam(ctx, puzzle, time) {
   }
 
   const radial = ctx.createRadialGradient(cx, cy, 12, cx, cy, (puzzle.lampLit ? 460 : 320) * pulse);
-  radial.addColorStop(0, puzzle.lampLit ? 'rgba(255, 244, 198, 0.95)' : `rgba(255, 214, 130, ${intensity + 0.18})`);
+  radial.addColorStop(0, puzzle.lampLit ? 'rgba(255, 244, 198, 0.55)' : `rgba(255, 214, 130, ${intensity + 0.18})`);
   radial.addColorStop(0.32, `rgba(242, 173, 67, ${intensity})`);
   radial.addColorStop(1, 'rgba(242, 173, 67, 0)');
   ctx.fillStyle = radial;
@@ -466,22 +472,31 @@ export function paintLampTower(ctx, puzzle, time) {
     }
   }
 
-  // Bright molten core inside the centre gap (1-2 px wider than the 18px centre band)
+  // Three-step molten core inside centre gap with capped glow so brass separators stay visible
   if (!puzzle.dismissed) {
-    const coreW = 21 + (puzzle.lampLit ? Math.sin(time * 9) * 1.1 : Math.sin(time * 5) * 0.6);
-    const coreH = puzzle.lampLit ? 32 : 24;
-    const coreGlow = ctx.createRadialGradient(cx, 214, 2, cx, 214, puzzle.lampLit ? 34 : 24);
-    coreGlow.addColorStop(0, '#fffbef');
-    coreGlow.addColorStop(0.55, 'rgba(255, 214, 122, 0.82)');
+    const baseR = (puzzle.lampLit ? 8.5 : 6.5) + (puzzle.lampLit ? Math.sin(time * 9) * 0.6 : Math.sin(time * 5) * 0.4);
+    const coreGlow = ctx.createRadialGradient(cx, 214, 2, cx, 214, puzzle.lampLit ? 32 : 24);
+    coreGlow.addColorStop(0, 'rgba(255, 244, 204, 0.55)');
+    coreGlow.addColorStop(0.55, 'rgba(255, 214, 122, 0.38)');
     coreGlow.addColorStop(1, 'rgba(242, 173, 67, 0)');
     ctx.fillStyle = coreGlow;
     ctx.beginPath();
-    ctx.ellipse(cx, 214, coreW * 1.4, coreH * 1.2, 0, 0, Math.PI * 2);
+    ctx.arc(cx, 214, puzzle.lampLit ? 32 : 24, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = puzzle.lampLit ? '#fffdf0' : '#ffe59f';
+    ctx.fillStyle = '#ffd37a';
     ctx.beginPath();
-    ctx.ellipse(cx, 214, coreW * 0.5, coreH * 0.5, 0, 0, Math.PI * 2);
+    ctx.arc(cx, 214, baseR + 6, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#fff1c8';
+    ctx.beginPath();
+    ctx.arc(cx, 214, baseR + 2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#fffdf6';
+    ctx.beginPath();
+    ctx.arc(cx, 214, baseR, 0, Math.PI * 2);
     ctx.fill();
   }
 
@@ -688,31 +703,34 @@ export function drawApprentice(ctx, player, time) {
   ctx.translate(x, y);
   ctx.scale(player.facing, 1);
 
-  // Dark grounding shadow ellipses under apprentice's boots (darker than floor sheen)
-  ctx.fillStyle = 'rgba(2, 4, 10, 0.66)';
+  // Tighter, darker grounding ellipse under apprentice's feet
+  ctx.fillStyle = 'rgba(2, 4, 10, 0.76)';
   ctx.beginPath();
-  ctx.ellipse(0, 6 + bob, 36, 9, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = 'rgba(1, 3, 8, 0.90)';
-  ctx.beginPath();
-  ctx.ellipse(0, 3 + bob, 25, 5.5, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, 3 + bob, 26, 6, 0, 0, Math.PI * 2);
   ctx.fill();
 
   // Boots
   ctx.fillStyle = PALETTE.silhouette;
   ctx.fillRect(-14 + stride, -26, 10, 26);
   ctx.fillRect(4 - stride, -26, 10, 26);
+  ctx.fillStyle = 'rgba(90, 120, 170, 0.10)';
+  ctx.fillRect(-14 + stride, -26, 10, 26);
+  ctx.fillRect(4 - stride, -26, 10, 26);
 
-  // Hooded rain cloak + satchel silhouette
+  // Hooded rain cloak + satchel silhouette with subtle cool interior tint
   ctx.beginPath();
   ctx.moveTo(-26, -24);
   ctx.lineTo(-18, -124);
   ctx.lineTo(18, -124);
   ctx.lineTo(25, -24);
   ctx.closePath();
+  ctx.fillStyle = PALETTE.silhouette;
+  ctx.fill();
+  ctx.fillStyle = 'rgba(90, 120, 170, 0.10)';
   ctx.fill();
 
   // Hooded head silhouette
+  ctx.fillStyle = PALETTE.silhouette;
   ctx.beginPath();
   ctx.arc(2, -142, 17, 0, Math.PI * 2);
   ctx.fill();
@@ -722,8 +740,10 @@ export function drawApprentice(ctx, player, time) {
   ctx.lineTo(6, -128);
   ctx.closePath();
   ctx.fill();
+  ctx.fillStyle = 'rgba(90, 120, 170, 0.10)';
+  ctx.fill();
 
-  // 2 px warm amber rim on lamp-facing side + 1.5 px cool rim on away side
+  // 2 px warm amber rim on lamp-facing side + 1.5 px cool rim on away side (continuing past cloak to boots)
   const lampSide = (642 >= x ? 1 : -1) * player.facing;
   const awaySide = -lampSide;
   ctx.strokeStyle = 'rgba(255, 214, 130, 0.90)';
@@ -734,15 +754,19 @@ export function drawApprentice(ctx, player, time) {
   ctx.quadraticCurveTo(lampSide * 18, -150, lampSide * 17, -132);
   ctx.lineTo(lampSide * 19, -124);
   ctx.lineTo(lampSide * 25, -24);
+  ctx.moveTo(lampSide * 14, -24);
+  ctx.lineTo(lampSide * 14, -2);
   ctx.stroke();
 
-  ctx.strokeStyle = 'rgba(126, 170, 224, 0.72)';
+  ctx.strokeStyle = 'rgba(126, 170, 224, 0.78)';
   ctx.lineWidth = 1.5;
   ctx.beginPath();
   ctx.moveTo(awaySide * 4, -158);
   ctx.quadraticCurveTo(awaySide * 16, -152, awaySide * 18, -136);
   ctx.lineTo(awaySide * 18, -124);
   ctx.lineTo(awaySide * 26, -24);
+  ctx.moveTo(awaySide * 14, -24);
+  ctx.lineTo(awaySide * 14, -2);
   ctx.stroke();
 
   ctx.restore();
