@@ -72,6 +72,13 @@ export function paintRainAndSea(ctx, cx, cy, r, rainDrops, time, buoyLit) {
     ctx.fill();
   }
 
+  // Soft vignette inside the glass
+  const vignette = ctx.createRadialGradient(cx, cy, r * 0.42, cx, cy, r);
+  vignette.addColorStop(0, 'rgba(4, 7, 16, 0)');
+  vignette.addColorStop(1, 'rgba(3, 5, 14, 0.68)');
+  ctx.fillStyle = vignette;
+  ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+
   // Diagonal driving rain streaks inside the glass
   ctx.strokeStyle = 'rgba(195, 218, 244, 0.38)';
   ctx.lineWidth = 1.4;
@@ -86,6 +93,23 @@ export function paintRainAndSea(ctx, cx, cy, r, rainDrops, time, buoyLit) {
     ctx.stroke();
   }
   ctx.globalAlpha = 1;
+
+  // Wet streak highlights across the glass
+  ctx.strokeStyle = 'rgba(220, 236, 252, 0.16)';
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.moveTo(cx - 56, cy - 26);
+  ctx.lineTo(cx - 10, cy - 72);
+  ctx.moveTo(cx - 34, cy + 44);
+  ctx.lineTo(cx + 28, cy - 18);
+  ctx.stroke();
+
+  ctx.strokeStyle = 'rgba(220, 236, 252, 0.1)';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(cx + 8, cy + 62);
+  ctx.lineTo(cx + 60, cy + 10);
+  ctx.stroke();
   ctx.restore();
 }
 
@@ -98,6 +122,30 @@ export function paintPorthole(ctx, rainDrops, time) {
     (cycle >= 0.1 && cycle <= 0.55) ||
     (cycle >= 0.8 && cycle <= 1.25) ||
     (cycle >= 1.5 && cycle <= 1.95);
+
+  // Cold storm-blue spill (~60 px) onto surrounding wall opposite the lamp's amber
+  ctx.save();
+  const coldSpill = ctx.createRadialGradient(cx, cy, r + 2, cx, cy, r + 68);
+  coldSpill.addColorStop(0, 'rgba(108, 168, 238, 0.22)');
+  coldSpill.addColorStop(0.55, 'rgba(84, 142, 214, 0.10)');
+  coldSpill.addColorStop(1, 'rgba(64, 118, 192, 0)');
+  ctx.fillStyle = coldSpill;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r + 68, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Thick cast shadow ring outside the brass rim to seat porthole into wall
+  ctx.strokeStyle = 'rgba(3, 5, 12, 0.68)';
+  ctx.lineWidth = 20;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r + 14, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(3, 5, 12, 0.32)';
+  ctx.lineWidth = 28;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r + 17, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
 
   paintRainAndSea(ctx, cx, cy, r, rainDrops, time, buoyLit);
 
@@ -129,14 +177,6 @@ export function paintPorthole(ctx, rainDrops, time) {
     ctx.arc(rx, ry, 2.6, 0, Math.PI * 2);
     ctx.fill();
   }
-
-  // Subtle wet condensation diagonal glint
-  ctx.strokeStyle = 'rgba(215, 232, 250, 0.16)';
-  ctx.lineWidth = 6;
-  ctx.beginPath();
-  ctx.moveTo(cx - 48, cy - 42);
-  ctx.lineTo(cx - 12, cy - 72);
-  ctx.stroke();
 }
 
 export function paintLogbookDesk(ctx, puzzle, time) {
@@ -171,23 +211,82 @@ export function paintLogbookDesk(ctx, puzzle, time) {
 
   // Open watch logbook on desk
   ctx.fillStyle = '#4c2618';
-  ctx.fillRect(176, 358, 102, 16);
+  ctx.fillRect(170, 353, 114, 21);
   ctx.fillStyle = '#efe0be';
   ctx.beginPath();
-  ctx.moveTo(180, 360);
-  ctx.lineTo(227, 354);
-  ctx.lineTo(274, 360);
-  ctx.lineTo(274, 372);
-  ctx.lineTo(227, 368);
-  ctx.lineTo(180, 372);
+  ctx.moveTo(174, 356);
+  ctx.lineTo(227, 347);
+  ctx.lineTo(280, 356);
+  ctx.lineTo(280, 372);
+  ctx.lineTo(227, 366);
+  ctx.lineTo(174, 372);
   ctx.closePath();
   ctx.fill();
+
+  // Center spine & faded red vertical margin lines
   ctx.strokeStyle = '#8b6a3c';
   ctx.lineWidth = 1.4;
   ctx.beginPath();
-  ctx.moveTo(227, 354);
-  ctx.lineTo(227, 369);
+  ctx.moveTo(227, 347);
+  ctx.lineTo(227, 367);
   ctx.stroke();
+
+  ctx.strokeStyle = 'rgba(166, 56, 48, 0.62)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(186, 355);
+  ctx.lineTo(186, 371);
+  ctx.moveTo(237, 350);
+  ctx.lineTo(237, 367);
+  ctx.stroke();
+
+  // Varied handwritten scribble: short word-clusters with differing lengths & baseline jitter
+  const leftWords = [
+    [[189, 355.6, 8], [200, 354.7, 11], [213, 355.2, 7]],
+    [[189, 358.8, 12], [204, 358.1, 6], [213, 358.6, 9]],
+    [[189, 362.0, 6], [198, 361.4, 13], [214, 361.9, 6]],
+    [[189, 365.1, 10], [202, 364.5, 8], [213, 365.0, 8]],
+    [[189, 368.3, 7], [199, 367.8, 11]],
+  ];
+  const rightWords = [
+    [[240, 353.4, 10], [253, 354.1, 8], [264, 353.8, 11]],
+    [[240, 356.6, 7], [250, 357.2, 12], [265, 356.8, 8]],
+    [[240, 359.7, 13], [256, 360.3, 9]],
+    [[240, 362.8, 8], [251, 362.2, 7], [261, 363.1, 11]],
+  ];
+  ctx.strokeStyle = '#3f2715';
+  ctx.lineWidth = 1.15;
+  ctx.lineCap = 'round';
+  const drawScribbleRows = (rows) => {
+    for (let r = 0; r < rows.length; r += 1) {
+      const words = rows[r];
+      for (let w = 0; w < words.length; w += 1) {
+        const [wx, wy, len] = words[w];
+        ctx.beginPath();
+        ctx.moveTo(wx, wy + ((r + w) % 2 === 0 ? 0.3 : -0.4));
+        ctx.quadraticCurveTo(wx + len * 0.35, wy - 1.4, wx + len * 0.65, wy + 0.8);
+        ctx.quadraticCurveTo(wx + len * 0.85, wy - 0.9, wx + len, wy + 0.2);
+        ctx.stroke();
+      }
+    }
+  };
+  drawScribbleRows(leftWords);
+  drawScribbleRows(rightWords);
+
+  // Longer closing stroke & small ink blot on lower right page
+  ctx.beginPath();
+  ctx.moveTo(240, 366.2);
+  ctx.quadraticCurveTo(252, 364.9, 263, 366.5);
+  ctx.quadraticCurveTo(270, 367.3, 276, 365.4);
+  ctx.stroke();
+
+  ctx.fillStyle = '#362010';
+  ctx.beginPath();
+  ctx.ellipse(271, 368.8, 2.2, 1.5, 0.3, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(274, 367.6, 0.9, 0, Math.PI * 2);
+  ctx.fill();
 
   // Hanging brass key clasp on side of desk until picked up
   if (!puzzle.hasBrassKey) {
@@ -263,29 +362,50 @@ export function paintLampTower(ctx, puzzle, time) {
   ctx.lineWidth = 2;
   ctx.strokeRect(560, 318, 164, 154);
 
-  // Brass cabinet doors on pedestal
-  ctx.fillStyle = puzzle.cabinetUnlocked ? '#271e16' : '#121827';
+  // Brass cabinet on pedestal: closed latched door when locked, swung-open hinged door when unlocked
+  ctx.fillStyle = puzzle.cabinetUnlocked ? '#1b1410' : '#121827';
   ctx.fillRect(584, 338, 116, 114);
   ctx.strokeStyle = PALETTE.brass;
   ctx.lineWidth = 3;
   ctx.strokeRect(584, 338, 116, 114);
 
   if (!puzzle.cabinetUnlocked) {
-    // Locked brass keyhole plate
-    ctx.fillStyle = PALETTE.amber;
-    ctx.beginPath();
-    ctx.arc(cx, 384, 11, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#0b1022';
-    ctx.beginPath();
-    ctx.arc(cx, 382, 4, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillRect(cx - 2, 383, 4, 9);
+    // Closed cabinet panel seam & brass pull handle
+    ctx.strokeStyle = 'rgba(184, 118, 36, 0.55)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(592, 346, 100, 98);
+    ctx.fillStyle = PALETTE.brass;
+    ctx.fillRect(674, 386, 6, 20);
+    ctx.fillStyle = PALETTE.amberBright;
+    ctx.fillRect(675, 388, 3, 16);
   } else {
+    // Swung-open cabinet door on left hinges (seam + handle) exposing tide dial
+    ctx.fillStyle = '#0c101b';
+    ctx.fillRect(588, 342, 108, 106);
+
+    ctx.fillStyle = '#241c17';
+    ctx.strokeStyle = PALETTE.brass;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(584, 338);
+    ctx.lineTo(542, 346);
+    ctx.lineTo(542, 446);
+    ctx.lineTo(584, 452);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Brass hinge seam knuckles & open-door handle
+    ctx.fillStyle = PALETTE.amber;
+    ctx.fillRect(581, 352, 6, 14);
+    ctx.fillRect(581, 424, 6, 14);
+    ctx.fillStyle = PALETTE.amberBright;
+    ctx.fillRect(548, 388, 5, 18);
+
     // Exposed brass tide dial inside unlocked cabinet
     ctx.fillStyle = '#f2e2be';
     ctx.beginPath();
-    ctx.arc(cx, 395, 36, 0, Math.PI * 2);
+    ctx.arc(cx, 395, 34, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = PALETTE.amber;
     ctx.lineWidth = 4;
@@ -298,37 +418,121 @@ export function paintLampTower(ctx, puzzle, time) {
     ctx.lineWidth = 4;
     ctx.beginPath();
     ctx.moveTo(cx, 395);
-    ctx.lineTo(cx + Math.cos(angle) * 24, 395 + Math.sin(angle) * 24);
+    ctx.lineTo(cx + Math.cos(angle) * 23, 395 + Math.sin(angle) * 23);
     ctx.stroke();
 
     ctx.font = `bold 13px ${FONT_UI}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = PALETTE.amberBright;
-    ctx.fillText(puzzle.selectedHour, cx, 441);
+    ctx.fillText(puzzle.selectedHour, cx, 439);
   }
 
   // Fresnel glass drum housing
-  ctx.fillStyle = puzzle.dismissed ? '#101524' : 'rgba(255, 210, 120, 0.28)';
+  ctx.fillStyle = puzzle.dismissed ? '#101524' : 'rgba(255, 206, 114, 0.16)';
   ctx.fillRect(552, 134, 180, 164);
 
-  // Concentric brass prism rings
-  const ringRadii = [28, 48, 68];
-  for (let i = 0; i < ringRadii.length; i += 1) {
-    ctx.strokeStyle = puzzle.dismissed ? '#384256' : 'rgba(255, 218, 140, 0.75)';
-    ctx.lineWidth = 2.5;
+  // Inner Fresnel lens drum: 6 vertical prism bands with brass separators & molten core
+  const drumX = cx - 54;
+  const drumY = 148;
+  const drumW = 108;
+  const drumH = 132;
+  const bandW = drumW / 6;
+  for (let b = 0; b < 6; b += 1) {
+    const bx = drumX + b * bandW;
+    const isCenter = b === 2 || b === 3;
+    const isLight = b % 2 === 0;
+    if (puzzle.dismissed) {
+      ctx.fillStyle = isLight ? '#182134' : '#121828';
+    } else if (puzzle.lampLit) {
+      ctx.fillStyle = isCenter
+        ? 'rgba(255, 246, 206, 0.56)'
+        : isLight
+          ? 'rgba(255, 228, 154, 0.44)'
+          : 'rgba(242, 173, 67, 0.30)';
+    } else {
+      ctx.fillStyle = isCenter
+        ? 'rgba(255, 232, 166, 0.42)'
+        : isLight
+          ? 'rgba(255, 216, 134, 0.30)'
+          : 'rgba(218, 144, 46, 0.22)';
+    }
+    ctx.fillRect(bx, drumY, bandW, drumH);
+
+    // Subtle curved prism highlight facet inside each vertical glass rib
+    if (!puzzle.dismissed) {
+      ctx.fillStyle = b < 3 ? 'rgba(255, 248, 224, 0.18)' : 'rgba(255, 220, 140, 0.14)';
+      ctx.fillRect(bx + (b < 3 ? 2 : bandW - 5), drumY + 6, 3, drumH - 12);
+    }
+  }
+
+  // Bright molten core inside the centre gap (1-2 px wider than the 18px centre band)
+  if (!puzzle.dismissed) {
+    const coreW = 21 + (puzzle.lampLit ? Math.sin(time * 9) * 1.1 : Math.sin(time * 5) * 0.6);
+    const coreH = puzzle.lampLit ? 32 : 24;
+    const coreGlow = ctx.createRadialGradient(cx, 214, 2, cx, 214, puzzle.lampLit ? 34 : 24);
+    coreGlow.addColorStop(0, '#fffbef');
+    coreGlow.addColorStop(0.55, 'rgba(255, 214, 122, 0.82)');
+    coreGlow.addColorStop(1, 'rgba(242, 173, 67, 0)');
+    ctx.fillStyle = coreGlow;
     ctx.beginPath();
-    ctx.arc(cx, 214, ringRadii[i], 0, Math.PI * 2);
+    ctx.ellipse(cx, 214, coreW * 1.4, coreH * 1.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = puzzle.lampLit ? '#fffdf0' : '#ffe59f';
+    ctx.beginPath();
+    ctx.ellipse(cx, 214, coreW * 0.5, coreH * 0.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // 2.5px vertical brass separators between the 6 prism bands + top/bottom drum rims
+  ctx.strokeStyle = puzzle.dismissed ? '#3b465c' : PALETTE.brass;
+  ctx.lineWidth = 2.4;
+  ctx.strokeRect(drumX, drumY, drumW, drumH);
+  for (let s = 1; s < 6; s += 1) {
+    const sx = drumX + s * bandW;
+    ctx.beginPath();
+    ctx.moveTo(sx, drumY);
+    ctx.lineTo(sx, drumY + drumH);
     ctx.stroke();
   }
 
-  // Lamp core flame / extinguished wick
-  if (!puzzle.dismissed) {
-    const coreR = puzzle.lampLit ? 22 + Math.sin(time * 9) * 1.5 : 13 + Math.sin(time * 5) * 0.9;
-    ctx.fillStyle = puzzle.lampLit ? '#fff8df' : PALETTE.amberBright;
+  // Horizontal brass equator band across the Fresnel drum
+  ctx.fillStyle = puzzle.dismissed ? '#2c3549' : PALETTE.brass;
+  ctx.fillRect(552, 211, 180, 6);
+  ctx.fillStyle = puzzle.dismissed ? '#49546b' : 'rgba(255, 224, 150, 0.72)';
+  ctx.fillRect(554, 212, 176, 1.5);
+
+  // Heavy outer brass bezel, 12 hour ticks, and broken prism arc segments
+  ctx.strokeStyle = puzzle.dismissed ? '#384256' : PALETTE.brass;
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.arc(cx, 214, 70, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.strokeStyle = puzzle.dismissed ? '#4b556a' : 'rgba(255, 224, 150, 0.72)';
+  for (let tick = 0; tick < 12; tick += 1) {
+    const a = (tick / 12) * Math.PI * 2 - Math.PI / 2;
+    const major = tick % 3 === 0;
+    const r0 = major ? 58 : 62;
+    ctx.lineWidth = major ? 2.6 : 1.5;
     ctx.beginPath();
-    ctx.arc(cx, 214, coreR, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.moveTo(cx + Math.cos(a) * r0, 214 + Math.sin(a) * r0);
+    ctx.lineTo(cx + Math.cos(a) * 67, 214 + Math.sin(a) * 67);
+    ctx.stroke();
+  }
+
+  const segRadii = [30, 48];
+  const segSpan = Math.PI * 0.34;
+  for (let i = 0; i < segRadii.length; i += 1) {
+    ctx.strokeStyle = puzzle.dismissed ? '#384256' : 'rgba(255, 218, 140, 0.78)';
+    ctx.lineWidth = 2.6;
+    for (let s = 0; s < 4; s += 1) {
+      const start = s * (Math.PI * 0.5) + 0.24 + i * 0.14;
+      ctx.beginPath();
+      ctx.arc(cx, 214, segRadii[i], start, start + segSpan);
+      ctx.stroke();
+    }
   }
 
   // Brass stanchions & cupola dome cap
@@ -341,6 +545,23 @@ export function paintLampTower(ctx, puzzle, time) {
   ctx.moveTo(688, 134);
   ctx.lineTo(688, 298);
   ctx.stroke();
+
+  // Small brass latch plate with keyhole on the lamp housing's front frame (around x=642, y=286)
+  ctx.fillStyle = puzzle.cabinetUnlocked ? '#7f5119' : PALETTE.amber;
+  ctx.fillRect(cx - 15, 276, 30, 20);
+  ctx.strokeStyle = '#3b2511';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(cx - 15, 276, 30, 20);
+  ctx.fillStyle = '#090d1a';
+  ctx.beginPath();
+  ctx.arc(cx, 283, 3.2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillRect(cx - 1.6, 284, 3.2, 8);
+  if (puzzle.cabinetUnlocked) {
+    // Turned brass bolt indicator
+    ctx.fillStyle = PALETTE.amberBright;
+    ctx.fillRect(cx + 15, 283, 8, 5);
+  }
 
   // Base gallery ring & roof finial
   ctx.fillStyle = '#2d1e12';
@@ -366,10 +587,14 @@ export function drawKeeper(ctx, puzzle, dialogue, time) {
   const sway = Math.sin(time * 1.8) * 1.5;
 
   ctx.save();
-  // Ground shadow
-  ctx.fillStyle = 'rgba(4, 6, 14, 0.55)';
+  // Dark grounding shadow ellipses under keeper's boots (darker than floor sheen)
+  ctx.fillStyle = 'rgba(2, 4, 10, 0.66)';
   ctx.beginPath();
-  ctx.ellipse(x, y + 4, 44, 9, 0, 0, Math.PI * 2);
+  ctx.ellipse(x, y + 6, 54, 12, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(1, 3, 8, 0.90)';
+  ctx.beginPath();
+  ctx.ellipse(x, y + 3, 40, 7, 0, 0, Math.PI * 2);
   ctx.fill();
 
   // Oilskin coat silhouette + boots
@@ -411,13 +636,27 @@ export function drawKeeper(ctx, puzzle, dialogue, time) {
   ctx.lineTo(x + 48, y - 104 + sway);
   ctx.stroke();
 
-  // Sodium-amber rim light along right silhouette facing the Fresnel lamp
-  ctx.strokeStyle = puzzle.dismissed ? 'rgba(121, 153, 184, 0.55)' : 'rgba(255, 211, 122, 0.85)';
-  ctx.lineWidth = 2.4;
+  // 2 px warm amber rim on lamp-facing side + 1.5 px cool rim on away side
+  ctx.strokeStyle = puzzle.dismissed ? 'rgba(121, 153, 184, 0.6)' : 'rgba(255, 214, 130, 0.90)';
+  ctx.lineWidth = 2;
+  ctx.lineJoin = 'round';
   ctx.beginPath();
-  ctx.moveTo(x + 28, y - 196);
-  ctx.lineTo(x + 22, y - 162);
-  ctx.lineTo(x + 41, y - 4);
+  ctx.moveTo(x + 2, y - 213);
+  ctx.quadraticCurveTo(x + 22, y - 208, x + 31, y - 194);
+  ctx.lineTo(x + 22, y - 186);
+  ctx.lineTo(x + 26, y - 170);
+  ctx.lineTo(x + 21, y - 158);
+  ctx.lineTo(x + 41, y - 2);
+  ctx.stroke();
+
+  ctx.strokeStyle = 'rgba(126, 170, 224, 0.72)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(x - 2, y - 213);
+  ctx.quadraticCurveTo(x - 22, y - 208, x - 33, y - 196);
+  ctx.lineTo(x - 18, y - 184);
+  ctx.lineTo(x - 24, y - 160);
+  ctx.lineTo(x - 36, y - 2);
   ctx.stroke();
 
   // Hand storm lantern
@@ -449,10 +688,14 @@ export function drawApprentice(ctx, player, time) {
   ctx.translate(x, y);
   ctx.scale(player.facing, 1);
 
-  // Ground shadow
-  ctx.fillStyle = 'rgba(4, 6, 14, 0.55)';
+  // Dark grounding shadow ellipses under apprentice's boots (darker than floor sheen)
+  ctx.fillStyle = 'rgba(2, 4, 10, 0.66)';
   ctx.beginPath();
-  ctx.ellipse(0, 6 + bob, 28, 7, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, 6 + bob, 36, 9, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(1, 3, 8, 0.90)';
+  ctx.beginPath();
+  ctx.ellipse(0, 3 + bob, 25, 5.5, 0, 0, Math.PI * 2);
   ctx.fill();
 
   // Boots
@@ -480,13 +723,26 @@ export function drawApprentice(ctx, player, time) {
   ctx.closePath();
   ctx.fill();
 
-  // Warm rim contour
-  ctx.strokeStyle = 'rgba(242, 173, 67, 0.72)';
+  // 2 px warm amber rim on lamp-facing side + 1.5 px cool rim on away side
+  const lampSide = (642 >= x ? 1 : -1) * player.facing;
+  const awaySide = -lampSide;
+  ctx.strokeStyle = 'rgba(255, 214, 130, 0.90)';
   ctx.lineWidth = 2;
+  ctx.lineJoin = 'round';
   ctx.beginPath();
-  ctx.moveTo(15, -150);
-  ctx.lineTo(19, -124);
-  ctx.lineTo(24, -24);
+  ctx.moveTo(lampSide * 4, -158);
+  ctx.quadraticCurveTo(lampSide * 18, -150, lampSide * 17, -132);
+  ctx.lineTo(lampSide * 19, -124);
+  ctx.lineTo(lampSide * 25, -24);
+  ctx.stroke();
+
+  ctx.strokeStyle = 'rgba(126, 170, 224, 0.72)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(awaySide * 4, -158);
+  ctx.quadraticCurveTo(awaySide * 16, -152, awaySide * 18, -136);
+  ctx.lineTo(awaySide * 18, -124);
+  ctx.lineTo(awaySide * 26, -24);
   ctx.stroke();
 
   ctx.restore();
@@ -495,16 +751,30 @@ export function drawApprentice(ctx, player, time) {
 export function paintHarbour(ctx, state) {
   const { puzzle, dialogue, player, dustMotes, rainDrops, time } = state;
 
-  // Curved wet-slate interior masonry background
+  // Deep indigo top to near-black floor vertical wall gradient
   const bg = ctx.createLinearGradient(0, 0, 0, FIELD.floorY);
-  bg.addColorStop(0, PALETTE.skyTop);
-  bg.addColorStop(0.55, PALETTE.slateMid);
-  bg.addColorStop(1, PALETTE.slateDark);
+  bg.addColorStop(0, '#101b36');
+  bg.addColorStop(0.55, '#0d152a');
+  bg.addColorStop(1, '#060912');
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, FIELD.width, FIELD.floorY);
 
-  // Stone masonry lines
-  ctx.strokeStyle = 'rgba(11, 16, 34, 0.45)';
+  // Broad soft radial amber glow centred on the lamp (~520 px, 10% alpha)
+  if (!puzzle.dismissed) {
+    const wallGlow = ctx.createRadialGradient(642, 214, 40, 642, 214, 520);
+    wallGlow.addColorStop(0, puzzle.lampLit ? 'rgba(242, 173, 67, 0.14)' : 'rgba(242, 173, 67, 0.11)');
+    wallGlow.addColorStop(0.55, 'rgba(242, 173, 67, 0.05)');
+    wallGlow.addColorStop(1, 'rgba(242, 173, 67, 0)');
+    ctx.fillStyle = wallGlow;
+    ctx.fillRect(0, 0, FIELD.width, FIELD.floorY);
+  }
+
+  // Stone masonry courses fading smoothly with distance from the lamp
+  const brickGrad = ctx.createRadialGradient(642, 214, 80, 642, 214, 660);
+  brickGrad.addColorStop(0, 'rgba(38, 52, 82, 0.56)');
+  brickGrad.addColorStop(0.55, 'rgba(20, 29, 52, 0.34)');
+  brickGrad.addColorStop(1, 'rgba(9, 13, 24, 0.10)');
+  ctx.strokeStyle = brickGrad;
   ctx.lineWidth = 2;
   for (let row = 0; row < 7; row += 1) {
     const sy = 56 + row * 60;
@@ -521,29 +791,21 @@ export function paintHarbour(ctx, state) {
     }
   }
 
-  // Timber ceiling rafters & gallery iron stair rail on right
+  // Timber ceiling rafters
   ctx.fillStyle = '#0d1323';
   ctx.fillRect(0, 0, FIELD.width, 32);
   for (let rx = 120; rx < FIELD.width; rx += 220) {
     ctx.fillRect(rx, 0, 26, 74);
   }
-  ctx.strokeStyle = '#24304a';
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.moveTo(1170, 472);
-  ctx.lineTo(1270, 360);
-  ctx.moveTo(1190, 420);
-  ctx.lineTo(1270, 326);
-  ctx.stroke();
 
-  // Wet timber plank floor with sodium-amber puddles
+  // Wet timber plank floor with faint sheen ellipse & two short vertical lamp reflections
   const floorGrad = ctx.createLinearGradient(0, FIELD.floorY, 0, 616);
-  floorGrad.addColorStop(0, '#141c2d');
-  floorGrad.addColorStop(1, '#0b101d');
+  floorGrad.addColorStop(0, '#121a2a');
+  floorGrad.addColorStop(1, '#080c16');
   ctx.fillStyle = floorGrad;
   ctx.fillRect(0, FIELD.floorY, FIELD.width, 616 - FIELD.floorY);
 
-  ctx.strokeStyle = 'rgba(242, 173, 67, 0.14)';
+  ctx.strokeStyle = 'rgba(242, 173, 67, 0.12)';
   ctx.lineWidth = 1.5;
   for (let py = FIELD.floorY + 12; py < 616; py += 20) {
     ctx.beginPath();
@@ -553,11 +815,29 @@ export function paintHarbour(ctx, state) {
   }
 
   if (!puzzle.dismissed) {
-    const puddle = ctx.createRadialGradient(642, 488, 12, 642, 488, 220);
-    puddle.addColorStop(0, puzzle.lampLit ? 'rgba(255, 222, 138, 0.36)' : 'rgba(242, 173, 67, 0.18)');
-    puddle.addColorStop(1, 'rgba(242, 173, 67, 0)');
-    ctx.fillStyle = puddle;
-    ctx.fillRect(360, 472, 560, 42);
+    const sheen = ctx.createRadialGradient(642, 488, 10, 642, 488, 210);
+    sheen.addColorStop(0, puzzle.lampLit ? 'rgba(255, 222, 138, 0.20)' : 'rgba(242, 173, 67, 0.11)');
+    sheen.addColorStop(0.65, 'rgba(242, 173, 67, 0.04)');
+    sheen.addColorStop(1, 'rgba(242, 173, 67, 0)');
+    ctx.fillStyle = sheen;
+    ctx.beginPath();
+    ctx.ellipse(642, 488, 200, 19, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Two short vertical reflections under the lamp core
+    const reflXs = [631, 653];
+    for (let i = 0; i < reflXs.length; i += 1) {
+      const rx = reflXs[i];
+      const reflGrad = ctx.createLinearGradient(rx, 475, rx, 498);
+      reflGrad.addColorStop(0, puzzle.lampLit ? 'rgba(255, 232, 166, 0.24)' : 'rgba(255, 216, 134, 0.14)');
+      reflGrad.addColorStop(1, 'rgba(242, 173, 67, 0)');
+      ctx.strokeStyle = reflGrad;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(rx, 475);
+      ctx.lineTo(rx, 498);
+      ctx.stroke();
+    }
   }
 
   // Ambient lamp glow behind tower and room features
@@ -581,4 +861,12 @@ export function paintHarbour(ctx, state) {
 
   drawKeeper(ctx, puzzle, dialogue, time);
   drawApprentice(ctx, player, time);
+
+  // Page-wide edge vignette (max 22% black) drawing the eye toward the lamp
+  const pageVig = ctx.createRadialGradient(642, 240, 260, 642, 290, 760);
+  pageVig.addColorStop(0, 'rgba(0, 0, 0, 0)');
+  pageVig.addColorStop(0.62, 'rgba(0, 0, 0, 0.08)');
+  pageVig.addColorStop(1, 'rgba(0, 0, 0, 0.22)');
+  ctx.fillStyle = pageVig;
+  ctx.fillRect(0, 0, FIELD.width, FIELD.height);
 }

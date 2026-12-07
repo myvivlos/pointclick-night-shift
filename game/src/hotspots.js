@@ -80,34 +80,33 @@ export function drawHotspotHints(ctx, hoverId, selectedItemId, puzzle, time) {
     const isHover = hoverId === t.id;
     const isHotspot = t.id !== 'vesper';
 
-    // Keep the 3 main hotspots subtly ringed & tagged so usability reads immediately on contact sheets.
+    // Keep all 3 main hotspots uniformly framed with brass corner brackets so usability reads without a cursor.
     if (isHotspot || isHover) {
       ctx.save();
       ctx.strokeStyle = isHover
         ? PALETTE.amberBright
-        : `rgba(242, 173, 67, ${0.38 + pulse * 0.22})`;
-      ctx.lineWidth = isHover ? 3 : 1.6;
-      if (t.id === 'porthole') {
-        ctx.beginPath();
-        ctx.arc(r.x + r.w / 2, r.y + r.h / 2, r.w / 2 + 4, 0, Math.PI * 2);
-        ctx.stroke();
-      } else {
-        const corner = 16;
-        // Crisp brass corner brackets
-        ctx.beginPath();
-        ctx.moveTo(r.x, r.y + corner);
-        ctx.lineTo(r.x, r.y);
-        ctx.lineTo(r.x + corner, r.y);
-        ctx.moveTo(r.x + r.w - corner, r.y);
-        ctx.lineTo(r.x + r.w, r.y);
-        ctx.lineTo(r.x + r.w, r.y + corner);
-        ctx.moveTo(r.x, r.y + r.h - corner);
-        ctx.lineTo(r.x, r.y + r.h);
-        ctx.lineTo(r.x + corner, r.y + r.h);
-        ctx.moveTo(r.x + r.w - corner, r.y + r.h);
-        ctx.lineTo(r.x + r.w, r.y + r.h);
-        ctx.lineTo(r.x + r.w, r.y + r.h - corner);
-        ctx.stroke();
+        : `rgba(255, 211, 122, ${0.58 + pulse * 0.22})`;
+      ctx.lineWidth = isHover ? 3 : 2.1;
+      const corner = 18;
+      ctx.beginPath();
+      ctx.moveTo(r.x, r.y + corner);
+      ctx.lineTo(r.x, r.y);
+      ctx.lineTo(r.x + corner, r.y);
+      ctx.moveTo(r.x + r.w - corner, r.y);
+      ctx.lineTo(r.x + r.w, r.y);
+      ctx.lineTo(r.x + r.w, r.y + corner);
+      ctx.moveTo(r.x, r.y + r.h - corner);
+      ctx.lineTo(r.x, r.y + r.h);
+      ctx.lineTo(r.x + corner, r.y + r.h);
+      ctx.moveTo(r.x + r.w - corner, r.y + r.h);
+      ctx.lineTo(r.x + r.w, r.y + r.h);
+      ctx.lineTo(r.x + r.w, r.y + r.h - corner);
+      ctx.stroke();
+
+      if (isHover) {
+        ctx.strokeStyle = 'rgba(255, 211, 122, 0.35)';
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(r.x, r.y, r.w, r.h);
       }
       ctx.restore();
     }
