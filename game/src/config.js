@@ -1,61 +1,74 @@
-// Every tuning number and colour in one place. The playfield is a fixed 1280x720 logical area;
-// the renderer scales it to the window, so no rule below depends on the screen size.
+// Tuning constants, 1280x720 logical geometry, and harbour palette.
+// Everything renders offline on Canvas 2D with system serif/sans fallbacks.
 
-export const FIELD = { width: 1280, height: 720, groundY: 664 };
+export const GAME_TITLE = 'Night Shift at the Harbour Lamp';
+export const GAME_HOOK = '2:00 a.m. in the storm tower — verify the shoal tide and light the beacon before dawn.';
 
-/** The simulation's fixed step, in seconds: 60 updates a second whatever the display's rate. */
+export const FIELD = {
+  width: 1280,
+  height: 720,
+  floorY: 472,
+};
+
+/** Fixed simulation step in seconds. */
 export const STEP = 1 / 60;
 
-export const PLAYER = {
-  width: 72,
-  height: 24,
-  speed: 560,
-  invulnerable: 1.5,
+/** Correct tide hour revealed by the logbook + tide chart + buoy flashes. */
+export const TARGET_TIDE_HOUR = '03:00';
+export const TIDE_HOURS = ['01:00', '02:00', '03:00', '04:00'];
+
+export const WALK_FLOOR = {
+  minX: 170,
+  maxX: 1080,
+  feetY: 482,
+  speed: 620,
+  reachDistance: 120,
 };
 
-export const LIVES = 3;
-
-export const BLOCK = {
-  minWidth: 40,
-  maxWidth: 110,
-  height: 36,
-  speed: 240,
-  speedPerLevel: 30,
-  speedJitter: 90,
-  interval: 0.55,
-  intervalScale: 0.88,
-  minInterval: 0.14,
-  dodgePoints: 1,
+export const DIALOGUE_BOX = {
+  x: 40,
+  y: 506,
+  w: 1200,
+  h: 100,
 };
 
-export const COIN = {
-  size: 24,
-  speed: 190,
-  speedPerLevel: 14,
-  interval: 1.4,
-  intervalJitter: 0.8,
-  points: 10,
+export const CHOICE_BAR = {
+  x: 140,
+  y: 454,
+  w: 1000,
+  h: 42,
+  gap: 12,
 };
 
-/** Seconds of play per level, and the last level: speeds and spawn rates stop growing there. */
-export const LEVEL = { seconds: 12, max: 12 };
-
-/** How many falling things can exist at once; the pool is allocated once, at boot. */
-export const POOL_SIZE = 64;
+export const INVENTORY_BAR = {
+  x: 0,
+  y: 616,
+  w: 1280,
+  h: 104,
+  slots: [
+    { id: 'brass-key', x: 175, y: 630, w: 245, h: 76 },
+    { id: 'tide-chart', x: 445, y: 630, w: 245, h: 76 },
+  ],
+  ledger: { x: 718, y: 630, w: 400, h: 76 },
+  restartButton: { x: 1135, y: 640, w: 115, h: 52 },
+};
 
 export const PALETTE = {
-  backdrop: '#11141b',
-  sky: '#1b1f2a',
-  ground: '#2a3040',
-  player: '#4fc3f7',
-  block: '#e5534b',
-  coin: '#f2c94c',
-  panel: '#252b38',
-  text: '#eef1f5',
-  muted: '#8b93a3',
+  skyTop: '#0b1022',
+  skyHorizon: '#16233d',
+  slateDark: '#151c2c',
+  slateMid: '#1e283b',
+  slateLight: '#2a364d',
+  amber: '#f2ad43',
+  amberBright: '#ffd37a',
+  brass: '#b87624',
+  accent: '#e86a3a',
+  silhouette: '#090d1a',
+  parchment: '#f5ead4',
+  muted: '#c9b896',
+  panelBg: 'rgba(10, 15, 30, 0.94)',
+  seaFoam: '#7999b8',
 };
 
-export const FONT = 'system-ui, -apple-system, "Segoe UI", sans-serif';
-
-/** Where the best score is kept between visits (this browser only). */
-export const BEST_KEY = 'block-dodger.best';
+export const FONT_SERIF = 'Georgia, "Palatino Linotype", "Book Antiqua", serif';
+export const FONT_UI = 'system-ui, -apple-system, "Segoe UI", sans-serif';
